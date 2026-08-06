@@ -133,6 +133,189 @@
       border-bottom: 1px solid var(--border);
     }
 
+    /* Section heading with a trailing icon button (e.g. Line Items' column
+       manager) - the divider line moves to the row wrapper so it still spans
+       the full section width and the icon sits flush with the heading. */
+    .section-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-header-row h2 {
+      margin: 0;
+      padding: 0;
+      border: none;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      padding: 0;
+    }
+
+    .icon-btn:hover {
+      background: var(--blue-light);
+      color: var(--blue-dark);
+      border-color: var(--blue);
+    }
+
+    .icon-btn svg {
+      width: 16px;
+      height: 16px;
+      pointer-events: none;
+    }
+
+    /* Custom column manager panel - toggled open/closed by the gear icon */
+    .column-manager {
+      display: none;
+      background: var(--blue-light);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 15px;
+    }
+
+    .column-manager.open {
+      display: block;
+    }
+
+    .column-manager h3 {
+      margin: 0 0 10px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+    }
+
+    .column-manager h3:not(:first-child) {
+      margin-top: 14px;
+    }
+
+    .column-manager-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .column-manager-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 6px 4px 12px;
+    }
+
+    /* Rename field for a column - click in and type to rename it */
+    .column-name-input {
+      width: auto;
+      min-width: 60px;
+      max-width: 160px;
+      padding: 2px 4px;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .column-name-input:focus {
+      background: var(--blue-light);
+      border-radius: 4px;
+    }
+
+    .column-remove-btn {
+      background: transparent;
+      border: none;
+      color: #d33;
+      font-size: 16px;
+      line-height: 1;
+      padding: 2px 4px;
+      cursor: pointer;
+    }
+
+    .column-manager-add {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .column-manager-add > button {
+      align-self: flex-start;
+      margin-top: 8px;
+      background: var(--blue);
+      color: #ffffff;
+      padding: 9px 16px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .column-manager-add > button:hover {
+      background: var(--blue-dark);
+    }
+
+    .position-select-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 8px 0 4px;
+    }
+
+    .calc-checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 6px 0;
+      cursor: pointer;
+    }
+
+    .calc-mode-options {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 4px 0 4px 4px;
+    }
+
+    .calc-mode-options.open {
+      display: flex;
+    }
+
+    .calc-percent-direction {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      margin-left: 20px;
+      margin-top: 2px;
+    }
+
+    .calc-percent-direction.open {
+      display: flex;
+    }
+
+    /* Default width for any custom column added via the column manager */
+    thead th.custom-col,
+    tbody td.custom-col {
+      min-width: 110px;
+    }
+
     label {
       display: block;
       font-size: 12px;
@@ -179,13 +362,6 @@
     /* Flag an incomplete/incorrect GSTIN once the user has typed something */
     input:invalid:not(:placeholder-shown) {
       border-color: #d33;
-    }
-
-    /* Fixed/locked fields (seller identity) - not editable */
-    .fixedField {
-      background: #e6eaf3;
-      color: var(--text);
-      cursor: not-allowed;
     }
 
     /* Radio/checkbox inputs shouldn't inherit the text-field box styling */
@@ -236,11 +412,17 @@
       margin-bottom: 0;
     }
 
-    /* Line items table */
+    /* Line items table - horizontally scrollable so adding custom columns
+       extends the table instead of squeezing existing columns unreadably */
+    .table-scroll {
+      overflow-x: auto;
+      margin-bottom: 15px;
+    }
+
     table {
       width: 100%;
+      min-width: 760px;
       border-collapse: collapse;
-      margin-bottom: 15px;
     }
 
     thead th {
@@ -268,17 +450,27 @@
 
     thead th.service-col,
     tbody td.service-col {
-      width: 35%;
+      min-width: 200px;
     }
 
     thead th.qty-col,
     tbody td.qty-col {
-      width: 100px;
+      min-width: 90px;
     }
 
     thead th.hsn-col,
     tbody td.hsn-col {
-      width: 100px;
+      min-width: 100px;
+    }
+
+    thead th.rate-col,
+    tbody td.rate-col {
+      min-width: 110px;
+    }
+
+    thead th.amount-col,
+    tbody td.amount-col {
+      min-width: 110px;
     }
 
     /* Highlight the row currently being edited */
@@ -370,23 +562,17 @@
       margin-bottom: 30px;
     }
 
-    #gstSection {
-      margin-bottom: 0;
-      flex: 1;
-    }
-
     #totalsSection {
       margin-bottom: 0;
-      flex: 1;
-    }
-
-    #gstSection select {
-      max-width: 200px;
+      /* Fixed width, pushed to the right via margin-left:auto - stays at its
+         normal size and position (never stretches to fill the row) */
+      flex: none;
+      margin-left: auto;
     }
 
     /* Totals: right-aligned summary block */
     .totals-box {
-      width: 100%;
+      width: 340px;
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 12px 16px;
@@ -452,6 +638,85 @@
       justify-content: space-between;
       align-items: center;
       margin-top: 20px;
+    }
+
+    .action-row-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Invoice Settings panel - toggles for optional sections */
+    .invoice-settings-panel {
+      display: none;
+      background: var(--blue-light);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-top: 20px;
+    }
+
+    .invoice-settings-panel.open {
+      display: block;
+    }
+
+    .invoice-settings-panel h3 {
+      margin: 0 0 6px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+    }
+
+    .settings-hint {
+      margin: 0 0 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      margin: 0 0 10px;
+    }
+
+    .toggle-row:last-child {
+      margin-bottom: 0;
+    }
+
+    /* GST type/rate controls nested under the GST Settings toggle in Invoice
+       Settings - only shown while that checkbox is checked */
+    .gst-settings-controls {
+      display: none;
+      margin: 0 0 14px 26px;
+      padding: 12px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .gst-settings-controls.open {
+      display: block;
+    }
+
+    .gst-settings-controls select {
+      max-width: 200px;
+    }
+
+    .toggle-hint {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    /* A section turned off in Invoice Settings - hidden from both the form and the PDF */
+    .section-disabled {
+      display: none !important;
     }
 
     #newInvoiceBtn {
@@ -534,9 +799,9 @@
           <section id="sellerDetails">
             <h2>From (Seller)</h2>
 
-            <input type="text" id="sellerName" name="sellerName" class="fixedField" value="MJ India Ltd" readonly>
-            <input type="text" id="sellerAddress" name="sellerAddress" class="fixedField" value="Maregav, Gharkul Colony, 445303" readonly style="margin-top: 10px;">
-            <input type="text" id="sellerGSTIN" name="sellerGSTIN" class="fixedField" value="GSTJASHGDADG56778" readonly style="margin-top: 10px;">
+            <input type="text" id="sellerName" name="sellerName" value="MJ India Ltd">
+            <input type="text" id="sellerAddress" name="sellerAddress" value="Maregav, Gharkul Colony, 445303" style="margin-top: 10px;">
+            <input type="text" id="sellerGSTIN" name="sellerGSTIN" value="GSTJASHGDADG56778" maxlength="15" style="margin-top: 10px;">
           </section>
 
           <section id="clientDetails">
@@ -552,70 +817,110 @@
 
         <!-- Line Items -->
         <section id="lineItems">
-          <h2>Line Items</h2>
+          <div class="section-header-row">
+            <h2>Line Items</h2>
+            <button type="button" id="manageColumnsBtn" class="icon-btn" title="Manage custom columns" aria-label="Manage custom columns">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+            </button>
+          </div>
 
-          <table id="lineItemsTable">
-            <thead>
-              <tr>
-                <th class="num-col">#</th>
-                <th class="service-col">Service / Description</th>
-                <th class="hsn-col">HSN/SAC</th>
-                <th class="qty-col">Qty</th>
-                <th>Rate (₹)</th>
-                <th>Amount (₹)</th>
-                <th class="action-col">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="num-col rowNum">1</td>
-                <td class="service-col"><input type="text" name="itemService" class="itemService" placeholder="Service description" required></td>
-                <td class="hsn-col"><input type="text" name="itemHSN" class="itemHSN" placeholder="e.g. 998"></td>
-                <td class="qty-col"><input type="number" name="itemQty" class="itemQty" value="1" min="1" required></td>
-                <td><input type="number" name="itemRate" class="itemRate" value="0.00" min="0.01" step="0.01" required></td>
-                <td>
-                  <div class="amount-cell">
-                    ₹<span class="itemAmount">0.00</span>
-                  </div>
-                </td>
-                <td class="action-col">
-                  <button type="button" class="removeRowBtn" title="Remove row" aria-label="Remove row">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="3 6 5 6 21 6"></polyline>
-                      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-                      <path d="M10 11v6"></path>
-                      <path d="M14 11v6"></path>
-                      <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
-                    </svg>
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          <div class="column-manager" id="columnManager">
+            <h3>Rename Columns</h3>
+            <div class="column-manager-list" id="renameColumnsList"></div>
+
+            <h3>Remove Columns</h3>
+            <div class="column-manager-list" id="removeColumnsList"></div>
+
+            <div class="column-manager-add">
+              <input type="text" id="newColumnName" placeholder="e.g. Discount">
+
+              <label for="newColumnPosition" class="position-select-label">Display before</label>
+              <select id="newColumnPosition"></select>
+
+              <label class="calc-checkbox-row">
+                <input type="checkbox" id="newColumnIncludeCalc">
+                Include in Amount calculation
+              </label>
+
+              <div class="calc-mode-options" id="calcModeOptions">
+                <label class="radio-label">
+                  <input type="radio" name="newColumnCalcMode" value="add" checked>
+                  Add to Amount
+                </label>
+                <label class="radio-label">
+                  <input type="radio" name="newColumnCalcMode" value="subtract">
+                  Subtract from Amount
+                </label>
+                <label class="radio-label">
+                  <input type="radio" name="newColumnCalcMode" value="percentage">
+                  Percentage of Amount
+                </label>
+
+                <div class="calc-percent-direction" id="calcPercentDirection">
+                  <label class="radio-label">
+                    <input type="radio" name="newColumnPercentDirection" value="increase" checked>
+                    Increases Amount
+                  </label>
+                  <label class="radio-label">
+                    <input type="radio" name="newColumnPercentDirection" value="reduce">
+                    Reduces Amount
+                  </label>
+                </div>
+              </div>
+
+              <button type="button" id="addColumnBtn">Add Column</button>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table id="lineItemsTable">
+              <thead>
+                <tr>
+                  <th class="num-col">#</th>
+                  <th class="service-col" data-column-key="service">Service / Description</th>
+                  <th class="hsn-col" data-column-key="hsn">HSN/SAC</th>
+                  <th class="qty-col" data-column-key="qty">Qty</th>
+                  <th class="rate-col" data-column-key="rate">Rate (₹)</th>
+                  <th class="amount-col" data-column-key="amount">Amount (₹)</th>
+                  <th class="action-col">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="num-col rowNum">1</td>
+                  <td class="service-col" data-column-key="service"><input type="text" name="itemService" class="itemService" placeholder="Service description" required></td>
+                  <td class="hsn-col" data-column-key="hsn"><input type="text" name="itemHSN" class="itemHSN" placeholder="e.g. 998"></td>
+                  <td class="qty-col" data-column-key="qty"><input type="number" name="itemQty" class="itemQty" value="1" min="1" required></td>
+                  <td class="rate-col" data-column-key="rate"><input type="number" name="itemRate" class="itemRate" value="0.00" min="0.01" step="0.01" required></td>
+                  <td class="amount-col" data-column-key="amount">
+                    <div class="amount-cell">
+                      ₹<span class="itemAmount">0.00</span>
+                    </div>
+                  </td>
+                  <td class="action-col">
+                    <button type="button" class="removeRowBtn" title="Remove row" aria-label="Remove row">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6"></polyline>
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                        <path d="M10 11v6"></path>
+                        <path d="M14 11v6"></path>
+                        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                      </svg>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
           <button type="button" id="addRowBtn">+ Add Row</button>
         </section>
 
         <!-- GST Rate + Totals -->
         <div class="summary-row">
-          <section id="gstSection">
-            <h2>GST Settings</h2>
-
-            <div class="gst-type-toggle" id="gstTypeToggle">
-              <label class="radio-label"><input type="radio" name="gstType" id="gstTypeIntra" value="intra" checked> Intra-State (CGST+SGST)</label>
-              <label class="radio-label"><input type="radio" name="gstType" id="gstTypeInter" value="inter"> Inter-State (IGST)</label>
-            </div>
-
-            <label for="gstRate">GST Rate</label>
-            <select id="gstRate" name="gstRate">
-              <option value="0">0%</option>
-              <option value="5">5%</option>
-              <option value="12">12%</option>
-              <option value="18" selected>18% (default)</option>
-              <option value="28">28%</option>
-            </select>
-          </section>
-
           <section id="totalsSection">
             <div class="totals-box">
               <div class="field-row">
@@ -662,17 +967,60 @@
 
       </form>
 
+      <div class="invoice-settings-panel" id="invoiceSettingsPanel">
+        <h3>Invoice Settings</h3>
+        <p class="settings-hint">Turn a section off to hide it from both the form and the downloaded PDF.</p>
+        <label class="toggle-row">
+          <input type="checkbox" id="toggleGstSettings" checked>
+          GST Settings <span class="toggle-hint">(no GST = Grand Total equals Subtotal)</span>
+        </label>
+
+        <div class="gst-settings-controls" id="gstSettingsControls">
+          <div class="gst-type-toggle" id="gstTypeToggle">
+            <label class="radio-label"><input type="radio" name="gstType" id="gstTypeIntra" value="intra" checked> Intra-State (CGST+SGST)</label>
+            <label class="radio-label"><input type="radio" name="gstType" id="gstTypeInter" value="inter"> Inter-State (IGST)</label>
+          </div>
+
+          <label for="gstRate">GST Rate</label>
+          <select id="gstRate" name="gstRate">
+            <option value="0">0%</option>
+            <option value="5">5%</option>
+            <option value="12">12%</option>
+            <option value="18" selected>18% (default)</option>
+            <option value="28">28%</option>
+          </select>
+        </div>
+
+        <label class="toggle-row">
+          <input type="checkbox" id="toggleBankDetails" checked>
+          Bank &amp; Payment Details
+        </label>
+        <label class="toggle-row">
+          <input type="checkbox" id="toggleNotes" checked>
+          Notes / Terms &amp; Conditions
+        </label>
+      </div>
+
       <div class="footer-divider"></div>
 
       <!-- Action Buttons -->
       <div class="action-row">
-        <button type="button" id="newInvoiceBtn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="12" y1="5" x2="12" y2="19"></line>
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-          </svg>
-          New Invoice
-        </button>
+        <div class="action-row-left">
+          <button type="button" id="invoiceSettingsBtn" class="icon-btn" title="Invoice settings" aria-label="Invoice settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+
+          <button type="button" id="newInvoiceBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            New Invoice
+          </button>
+        </div>
 
         <button type="button" id="downloadPdfBtn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -697,6 +1045,29 @@
     const lineItemsBody = document.querySelector('#lineItemsTable tbody');
     const addRowBtn = document.getElementById('addRowBtn');
     const gstRateSelect = document.getElementById('gstRate');
+
+    // Invoice Settings state (declared early since calculateTotals() below
+    // reads it and runs once during initial page setup, before the rest of
+    // the Invoice Settings wiring further down the script).
+    let invoiceSettings = { gst: true, bank: true, notes: true };
+
+    // Line item columns state (declared early for the same reason - attachRowEvents()
+    // and calculateAmount() below read it during initial page setup).
+    // key -> { label, removable, numeric?, includeInCalc?, calcMode?, percentDirection? }.
+    // Order here is display order in the manager panel. HSN/SAC and any custom
+    // columns can be removed; Service/Qty/Rate/Amount cannot, since Amount = Qty x
+    // Rate (+ any calc-enabled custom columns) drives the whole GST calculation.
+    let columns = {
+      service: { label: 'Service / Description', removable: false },
+      hsn: { label: 'HSN/SAC', removable: true },
+      qty: { label: 'Qty', removable: false },
+      rate: { label: 'Rate (₹)', removable: false },
+      amount: { label: 'Amount (₹)', removable: false }
+    };
+    // Explicit visual column order (left to right in the table) - kept
+    // separate from `columns` above so a new column can be inserted at any
+    // position, not just appended at the end.
+    let columnOrder = ['service', 'hsn', 'qty', 'rate', 'amount'];
     const subtotalField = document.getElementById('subtotal');
     const grandTotalField = document.getElementById('grandTotal');
     const gstTypeToggle = document.getElementById('gstTypeToggle');
@@ -715,7 +1086,26 @@
     function calculateAmount(row) {
       const qty = parseFloat(row.querySelector('.itemQty').value) || 0;
       const rate = parseFloat(row.querySelector('.itemRate').value) || 0;
-      row.querySelector('.itemAmount').textContent = (qty * rate).toFixed(2);
+      let amount = qty * rate;
+
+      // Fold in any custom columns marked "include in calculation", in column order
+      Object.keys(columns).forEach(key => {
+        const col = columns[key];
+        if (!col.includeInCalc) return;
+        const field = row.querySelector(`[data-column-key="${key}"] input`);
+        if (!field) return;
+        const value = parseFloat(field.value) || 0;
+        if (col.calcMode === 'add') {
+          amount += value;
+        } else if (col.calcMode === 'subtract') {
+          amount -= value;
+        } else if (col.calcMode === 'percentage') {
+          const adjustment = amount * (value / 100);
+          amount += col.percentDirection === 'reduce' ? -adjustment : adjustment;
+        }
+      });
+
+      row.querySelector('.itemAmount').textContent = amount.toFixed(2);
       calculateTotals();
     }
 
@@ -725,12 +1115,21 @@
       lineItemsBody.querySelectorAll('.itemAmount').forEach(field => {
         subtotal += parseFloat(field.textContent) || 0;
       });
+      subtotalField.textContent = subtotal.toFixed(2);
+
+      // GST Settings turned off in Invoice Settings: no tax, Grand Total = Subtotal
+      if (!invoiceSettings.gst) {
+        grandTotalField.textContent = subtotal.toFixed(2);
+        cgstRow.classList.add('gst-row-hidden');
+        sgstRow.classList.add('gst-row-hidden');
+        igstRow.classList.add('gst-row-hidden');
+        return;
+      }
 
       const gstRate = parseFloat(gstRateSelect.value) || 0;
       const totalGST = subtotal * (gstRate / 100);
       const grandTotal = subtotal + totalGST;
 
-      subtotalField.textContent = subtotal.toFixed(2);
       grandTotalField.textContent = grandTotal.toFixed(2);
 
       if (gstTypeIntraRadio.checked) {
@@ -763,6 +1162,15 @@
     function attachRowEvents(row) {
       row.querySelector('.itemQty').addEventListener('input', () => calculateAmount(row));
       row.querySelector('.itemRate').addEventListener('input', () => calculateAmount(row));
+
+      // Wire any calc-enabled custom columns too (needed for rows created via
+      // Add Row, since cloneNode doesn't carry over addColumn's own listeners)
+      Object.keys(columns).forEach(key => {
+        if (!columns[key].includeInCalc) return;
+        const field = row.querySelector(`[data-column-key="${key}"] input`);
+        if (field) field.addEventListener('input', () => calculateAmount(row));
+      });
+
       row.querySelector('.removeRowBtn').addEventListener('click', () => {
         // Keep at least one row in the table
         if (lineItemsBody.rows.length > 1) {
@@ -797,6 +1205,336 @@
     attachRowEvents(lineItemsBody.rows[0]);
     calculateTotals();
 
+    // Line item columns: every column (Service, HSN/SAC, Qty, Rate, Amount,
+    // plus any custom ones) can be renamed. Service/HSN/custom columns can
+    // also be removed entirely; Qty/Rate/Amount cannot, since Amount = Qty x
+    // Rate drives the GST auto-calculation and removing them would break it.
+    // Column definitions (labels, which ones exist) persist in localStorage;
+    // the values typed into each row reset like any other line item data
+    // (Add Row / New Invoice already clear all inputs generically, and the
+    // Add Row clone logic automatically carries the current columns forward).
+    const COLUMN_CONFIG_KEY = 'gstInvoiceColumnConfig';
+    const actionHeaderTh = document.querySelector('#lineItemsTable thead tr .action-col');
+    const columnManager = document.getElementById('columnManager');
+    const renameColumnsList = document.getElementById('renameColumnsList');
+    const removeColumnsList = document.getElementById('removeColumnsList');
+    const manageColumnsBtn = document.getElementById('manageColumnsBtn');
+    const newColumnNameInput = document.getElementById('newColumnName');
+    const newColumnPositionSelect = document.getElementById('newColumnPosition');
+    const addColumnBtn = document.getElementById('addColumnBtn');
+
+    let customColumnCounter = 0;
+
+    function saveColumnConfig() {
+      localStorage.setItem(COLUMN_CONFIG_KEY, JSON.stringify({ columns, columnOrder }));
+    }
+
+    // Populate the "Display before" dropdown in the Add Column form with the
+    // current columns in their actual table order, plus an "end" option.
+    function renderColumnPositionOptions() {
+      newColumnPositionSelect.innerHTML = '';
+      columnOrder.forEach(key => {
+        const option = document.createElement('option');
+        option.value = key;
+        option.textContent = 'Before "' + columns[key].label + '"';
+        newColumnPositionSelect.appendChild(option);
+      });
+      const endOption = document.createElement('option');
+      endOption.value = '';
+      endOption.textContent = 'At the end (default)';
+      endOption.selected = true;
+      newColumnPositionSelect.appendChild(endOption);
+    }
+
+    function renderColumnManagerList() {
+      renameColumnsList.innerHTML = '';
+      removeColumnsList.innerHTML = '';
+
+      columnOrder.forEach(key => {
+        const col = columns[key];
+
+        // Rename entry - every column gets one, in the Rename Columns section
+        const renameItem = document.createElement('div');
+        renameItem.className = 'column-manager-item';
+        const nameInput = document.createElement('input');
+        nameInput.type = 'text';
+        nameInput.className = 'column-name-input';
+        nameInput.value = col.label;
+        nameInput.addEventListener('input', () => renameColumn(key, nameInput.value));
+        renameItem.appendChild(nameInput);
+        renameColumnsList.appendChild(renameItem);
+
+        // Remove entry - only for removable columns, in the Remove Columns section
+        if (col.removable) {
+          const removeItem = document.createElement('div');
+          removeItem.className = 'column-manager-item';
+          const label = document.createElement('span');
+          label.textContent = col.label;
+          removeItem.appendChild(label);
+
+          const removeBtn = document.createElement('button');
+          removeBtn.type = 'button';
+          removeBtn.className = 'column-remove-btn';
+          removeBtn.textContent = '×';
+          removeBtn.setAttribute('aria-label', `Remove ${col.label} column`);
+          removeBtn.addEventListener('click', () => removeColumn(key));
+          removeItem.appendChild(removeBtn);
+          removeColumnsList.appendChild(removeItem);
+        }
+      });
+    }
+
+    function renameColumn(key, newLabel) {
+      if (!columns[key]) return;
+      columns[key].label = newLabel;
+      const th = document.querySelector(`#lineItemsTable thead th[data-column-key="${key}"]`);
+      if (th) th.textContent = newLabel;
+      renderColumnPositionOptions();
+      saveColumnConfig();
+    }
+
+    // Create the <th>/<td> elements for a column and position them in the
+    // table - before the column named by insertBeforeKey, or at the end
+    // (right before Action) if omitted. Pure DOM work; doesn't touch state,
+    // so it's reusable both for brand-new columns and for reconstructing
+    // saved ones on page load.
+    function insertColumnDom(key, label, calcConfig, insertBeforeKey) {
+      const refTh = insertBeforeKey
+        ? document.querySelector(`#lineItemsTable thead th[data-column-key="${insertBeforeKey}"]`)
+        : null;
+      const th = document.createElement('th');
+      th.className = 'custom-col';
+      th.textContent = label;
+      th.dataset.columnKey = key;
+      (refTh || actionHeaderTh).insertAdjacentElement('beforebegin', th);
+
+      lineItemsBody.querySelectorAll('tr').forEach(row => {
+        const td = document.createElement('td');
+        td.className = 'custom-col';
+        td.dataset.columnKey = key;
+        const input = document.createElement('input');
+        input.name = key;
+        if (calcConfig && calcConfig.includeInCalc) {
+          input.type = 'number';
+          input.step = '0.01';
+          input.className = 'customColInput customCalcInput';
+          input.addEventListener('input', () => calculateAmount(row));
+        } else {
+          input.type = 'text';
+          input.className = 'customColInput';
+        }
+        td.appendChild(input);
+        const refTd = insertBeforeKey ? row.querySelector(`[data-column-key="${insertBeforeKey}"]`) : null;
+        (refTd || row.querySelector('.action-col')).insertAdjacentElement('beforebegin', td);
+      });
+    }
+
+    // Add a brand-new custom column: updates column state (label/removable/calc
+    // config and its position in columnOrder) and inserts it into the table.
+    function addColumn(key, label, removable, calcConfig, insertBeforeKey) {
+      columns[key] = Object.assign({ label, removable }, calcConfig);
+
+      let insertIndex = columnOrder.length;
+      if (insertBeforeKey && columnOrder.includes(insertBeforeKey)) {
+        insertIndex = columnOrder.indexOf(insertBeforeKey);
+      }
+      columnOrder.splice(insertIndex, 0, key);
+
+      insertColumnDom(key, label, calcConfig, insertBeforeKey);
+    }
+
+    function removeColumn(key) {
+      if (!columns[key] || !columns[key].removable) return;
+      const wasIncludedInCalc = columns[key].includeInCalc;
+      delete columns[key];
+      const orderIndex = columnOrder.indexOf(key);
+      if (orderIndex !== -1) columnOrder.splice(orderIndex, 1);
+      document.querySelectorAll(`[data-column-key="${key}"]`).forEach(el => el.remove());
+      renderColumnManagerList();
+      renderColumnPositionOptions();
+      saveColumnConfig();
+      // Removing a calc-enabled column changes every row's Amount - refresh them
+      if (wasIncludedInCalc) {
+        lineItemsBody.querySelectorAll('tr').forEach(row => calculateAmount(row));
+      }
+    }
+
+    // Apply a saved config on top of the default columns object above: rename
+    // any relabeled columns, remove any that were deleted, and (re)create any
+    // custom columns that were added in a previous visit.
+    function loadColumnConfig() {
+      const stored = localStorage.getItem(COLUMN_CONFIG_KEY);
+      if (!stored) return;
+      try {
+        const parsed = JSON.parse(stored);
+        // Backward-compatible with the older format that saved just the
+        // columns object with no explicit order (order = whatever the JSON
+        // keys happened to be in, i.e. always "at the end" when created).
+        const savedColumns = parsed.columns || parsed;
+        const savedOrder = (parsed.columnOrder || Object.keys(savedColumns)).filter(key => savedColumns[key]);
+        const defaultColumns = columns;
+
+        columns = {};
+        columnOrder = savedOrder.slice();
+
+        // Process right-to-left: each custom column's "insert before" target
+        // must already exist in the DOM (either a static core column or an
+        // already-reconstructed custom one) by the time it's needed.
+        savedOrder.slice().reverse().forEach(key => {
+          const saved = savedColumns[key];
+          if (defaultColumns[key]) {
+            // Existing default column: keep it, apply the saved label
+            columns[key] = { label: saved.label, removable: defaultColumns[key].removable };
+            const th = document.querySelector(`#lineItemsTable thead th[data-column-key="${key}"]`);
+            if (th) th.textContent = saved.label;
+          } else {
+            // A custom column from a previous visit - restore its calc settings and position
+            const calcConfig = {
+              numeric: saved.numeric,
+              includeInCalc: saved.includeInCalc,
+              calcMode: saved.calcMode,
+              percentDirection: saved.percentDirection
+            };
+            columns[key] = Object.assign({ label: saved.label, removable: true }, calcConfig);
+            const insertBeforeKey = savedOrder[savedOrder.indexOf(key) + 1];
+            insertColumnDom(key, saved.label, calcConfig, insertBeforeKey);
+            const match = key.match(/^custom_(\d+)$/);
+            if (match) customColumnCounter = Math.max(customColumnCounter, parseInt(match[1], 10));
+          }
+        });
+
+        // Any default column missing from the saved config was removed by the user
+        Object.keys(defaultColumns).forEach(key => {
+          if (!savedColumns[key]) {
+            document.querySelectorAll(`[data-column-key="${key}"]`).forEach(el => el.remove());
+          }
+        });
+      } catch (e) {
+        console.error('Failed to load saved column config:', e);
+      }
+    }
+
+    loadColumnConfig();
+    renderColumnManagerList();
+    renderColumnPositionOptions();
+
+    manageColumnsBtn.addEventListener('click', () => {
+      columnManager.classList.toggle('open');
+    });
+
+    // Show/hide the calc-mode options based on the "include in calculation" checkbox
+    const newColumnIncludeCalc = document.getElementById('newColumnIncludeCalc');
+    const calcModeOptions = document.getElementById('calcModeOptions');
+    const calcPercentDirection = document.getElementById('calcPercentDirection');
+
+    newColumnIncludeCalc.addEventListener('change', () => {
+      calcModeOptions.classList.toggle('open', newColumnIncludeCalc.checked);
+    });
+
+    document.querySelectorAll('input[name="newColumnCalcMode"]').forEach(radio => {
+      radio.addEventListener('change', () => {
+        const isPercentage = document.querySelector('input[name="newColumnCalcMode"]:checked').value === 'percentage';
+        calcPercentDirection.classList.toggle('open', isPercentage);
+      });
+    });
+
+    function handleAddColumn() {
+      const name = newColumnNameInput.value.trim();
+      if (!name) return;
+
+      const includeInCalc = newColumnIncludeCalc.checked;
+      const calcConfig = { numeric: includeInCalc, includeInCalc };
+      if (includeInCalc) {
+        calcConfig.calcMode = document.querySelector('input[name="newColumnCalcMode"]:checked').value;
+        if (calcConfig.calcMode === 'percentage') {
+          calcConfig.percentDirection = document.querySelector('input[name="newColumnPercentDirection"]:checked').value;
+        }
+      }
+
+      const insertBeforeKey = newColumnPositionSelect.value || undefined;
+
+      customColumnCounter++;
+      addColumn('custom_' + customColumnCounter, name, true, calcConfig, insertBeforeKey);
+      renderColumnManagerList();
+      renderColumnPositionOptions();
+      saveColumnConfig();
+
+      newColumnNameInput.value = '';
+      newColumnIncludeCalc.checked = false;
+      calcModeOptions.classList.remove('open');
+      calcPercentDirection.classList.remove('open');
+      newColumnNameInput.focus();
+    }
+
+    addColumnBtn.addEventListener('click', handleAddColumn);
+    newColumnNameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleAddColumn();
+      }
+    });
+
+    // Invoice Settings: turn whole sections on/off. A disabled section is
+    // hidden from the live form via .section-disabled, and since html2canvas
+    // skips display:none elements too, it's automatically excluded from the
+    // downloaded PDF as well - no separate PDF-only handling needed.
+    const INVOICE_SETTINGS_KEY = 'gstInvoiceSettings';
+    const invoiceSettingsBtn = document.getElementById('invoiceSettingsBtn');
+    const invoiceSettingsPanel = document.getElementById('invoiceSettingsPanel');
+    const toggleGstSettings = document.getElementById('toggleGstSettings');
+    const toggleBankDetails = document.getElementById('toggleBankDetails');
+    const toggleNotes = document.getElementById('toggleNotes');
+    const gstSettingsControls = document.getElementById('gstSettingsControls');
+    const bankDetailsSection = document.getElementById('bankDetails');
+    const notesSectionEl = document.getElementById('notesSection');
+
+    function saveInvoiceSettings() {
+      localStorage.setItem(INVOICE_SETTINGS_KEY, JSON.stringify(invoiceSettings));
+    }
+
+    function loadInvoiceSettings() {
+      const stored = localStorage.getItem(INVOICE_SETTINGS_KEY);
+      if (!stored) return;
+      try {
+        invoiceSettings = Object.assign(invoiceSettings, JSON.parse(stored));
+      } catch (e) {
+        console.error('Failed to load saved invoice settings:', e);
+      }
+    }
+
+    function applyInvoiceSettings() {
+      gstSettingsControls.classList.toggle('open', invoiceSettings.gst);
+      bankDetailsSection.classList.toggle('section-disabled', !invoiceSettings.bank);
+      notesSectionEl.classList.toggle('section-disabled', !invoiceSettings.notes);
+      toggleGstSettings.checked = invoiceSettings.gst;
+      toggleBankDetails.checked = invoiceSettings.bank;
+      toggleNotes.checked = invoiceSettings.notes;
+      calculateTotals();
+    }
+
+    loadInvoiceSettings();
+    applyInvoiceSettings();
+
+    invoiceSettingsBtn.addEventListener('click', () => {
+      invoiceSettingsPanel.classList.toggle('open');
+    });
+
+    toggleGstSettings.addEventListener('change', () => {
+      invoiceSettings.gst = toggleGstSettings.checked;
+      applyInvoiceSettings();
+      saveInvoiceSettings();
+    });
+    toggleBankDetails.addEventListener('change', () => {
+      invoiceSettings.bank = toggleBankDetails.checked;
+      applyInvoiceSettings();
+      saveInvoiceSettings();
+    });
+    toggleNotes.addEventListener('change', () => {
+      invoiceSettings.notes = toggleNotes.checked;
+      applyInvoiceSettings();
+      saveInvoiceSettings();
+    });
+
     // Auto-generate the invoice number as INV-<financial year>-<sequence>,
     // e.g. INV-2026-27-001. Indian FY runs April to March.
     function generateInvoiceNumber() {
@@ -823,9 +1561,44 @@
       clientGSTINField.value = clientGSTINField.value.toUpperCase().slice(0, 15);
     });
 
+    // Seller (From) details: persist to localStorage so edits to your own
+    // business identity stick around across visits instead of resetting to
+    // the hardcoded defaults every time the page loads.
+    const SELLER_DETAILS_KEY = 'gstInvoiceSellerDetails';
+    const sellerFieldIds = ['sellerName', 'sellerAddress', 'sellerGSTIN'];
+
+    function saveSellerDetails() {
+      const details = {};
+      sellerFieldIds.forEach(id => { details[id] = document.getElementById(id).value; });
+      localStorage.setItem(SELLER_DETAILS_KEY, JSON.stringify(details));
+    }
+
+    function loadSellerDetails() {
+      const stored = localStorage.getItem(SELLER_DETAILS_KEY);
+      if (!stored) return;
+      try {
+        const details = JSON.parse(stored);
+        sellerFieldIds.forEach(id => {
+          if (details[id] !== undefined) document.getElementById(id).value = details[id];
+        });
+      } catch (e) {
+        console.error('Failed to load saved seller details:', e);
+      }
+    }
+
+    loadSellerDetails();
+    document.getElementById('sellerName').addEventListener('input', saveSellerDetails);
+    document.getElementById('sellerAddress').addEventListener('input', saveSellerDetails);
+
+    const sellerGSTINField = document.getElementById('sellerGSTIN');
+    sellerGSTINField.addEventListener('input', () => {
+      sellerGSTINField.value = sellerGSTINField.value.toUpperCase().slice(0, 15);
+      saveSellerDetails();
+    });
+
     // Bank & Payment Details: persist to localStorage so they don't need to be
-    // retyped every visit (this is the business's own recurring info, like the
-    // fixed seller identity fields, but editable since it's not hardcoded).
+    // retyped every visit (the business's own recurring info, same as Seller
+    // details above, but tracked separately since it's a different section).
     const BANK_DETAILS_KEY = 'gstInvoiceBankDetails';
     const bankFieldIds = ['bankName', 'bankAccountNumber', 'bankIFSC', 'bankUPI'];
 
@@ -994,7 +1767,10 @@
       }
 
       // Hide buttons/action column that shouldn't appear in the printed invoice
-      const hideForCapture = document.querySelectorAll('#addRowBtn, .removeRowBtn, .action-col, .action-row, .footer-divider');
+      // Editing controls that shouldn't appear in the printed invoice - only
+      // their effect should show (e.g. GST Settings' radio/dropdown are hidden,
+      // but the CGST/SGST/IGST breakdown they produce in the Totals box stays).
+      const hideForCapture = document.querySelectorAll('#addRowBtn, .removeRowBtn, .action-col, .action-row, .footer-divider, .column-manager, .invoice-settings-panel, #manageColumnsBtn');
       hideForCapture.forEach(el => el.classList.add('pdf-hide'));
 
       const swappedFields = swapFieldsForText(invoiceContainer);
