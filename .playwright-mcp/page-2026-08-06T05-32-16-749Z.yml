@@ -1,0 +1,73 @@
+- generic [ref=e2]:
+  - banner [ref=e3]:
+    - img "MJ India Ltd logo" [ref=e5]
+    - generic [ref=e6]:
+      - heading "INVOICE" [level=1] [ref=e7]
+      - generic [ref=e8]:
+        - generic [ref=e9]:
+          - generic [ref=e10]: Invoice No.
+          - textbox "Invoice No." [ref=e11]:
+            - /placeholder: INV-2025-26-001
+        - generic [ref=e12]:
+          - generic [ref=e13]: Date
+          - textbox "Date" [ref=e14]
+  - generic [ref=e15]:
+    - generic [ref=e16]:
+      - generic [ref=e17]:
+        - generic [ref=e18]:
+          - heading "From (Seller)" [level=2] [ref=e19]
+          - textbox [ref=e20]: MJ India Ltd
+          - textbox "Your Business Address" [ref=e21]
+          - textbox [ref=e22]: GSTJASHGDADG56778
+        - generic [ref=e23]:
+          - heading "Bill To (Client)" [level=2] [ref=e24]
+          - textbox "Client Name" [ref=e25]
+          - textbox "Client Address" [ref=e26]
+          - textbox "GSTIN e.g. 22AAAAA0000A1Z5" [ref=e27]
+      - generic [ref=e28]:
+        - heading "Line Items" [level=2] [ref=e29]
+        - table [ref=e30]:
+          - rowgroup [ref=e31]:
+            - row [ref=e32]:
+              - columnheader "#" [ref=e33]
+              - columnheader "Service / Description" [ref=e34]
+              - columnheader "Qty" [ref=e35]
+              - columnheader "Rate (₹)" [ref=e36]
+              - columnheader "Amount (₹)" [ref=e37]
+              - columnheader "Action" [ref=e38]
+          - rowgroup [ref=e39]:
+            - row [ref=e40]:
+              - cell "1" [ref=e41]
+              - cell [ref=e42]:
+                - textbox "Service description" [ref=e43]
+              - cell [ref=e44]:
+                - spinbutton [ref=e45]: "1"
+              - cell [ref=e46]:
+                - spinbutton [ref=e47]: "0.00"
+              - cell [ref=e48]:
+                - generic [ref=e49]:
+                  - text: ₹
+                  - textbox [ref=e50]: "0.00"
+              - cell [ref=e51]:
+                - button "Remove" [ref=e52] [cursor=pointer]
+        - button "+ Add Row" [ref=e53] [cursor=pointer]
+      - generic [ref=e54]:
+        - generic [ref=e55]:
+          - heading "GST Rate" [level=2] [ref=e56]
+          - combobox [ref=e57]:
+            - option "0%"
+            - option "5%"
+            - option "12%"
+            - option "18% (default)" [selected]
+            - option "28%"
+        - generic [ref=e59]:
+          - generic [ref=e60]:
+            - generic [ref=e61]: Subtotal
+            - generic [ref=e62]: ₹0.00
+          - generic [ref=e63]:
+            - generic [ref=e64]: GST Amount
+            - generic [ref=e65]: ₹0.00
+          - generic [ref=e66]:
+            - generic [ref=e67]: Grand Total
+            - generic [ref=e68]: ₹0.00
+    - button "Download PDF" [ref=e69] [cursor=pointer]

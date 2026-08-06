@@ -1,0 +1,103 @@
+- generic [ref=f2e2]:
+  - banner [ref=f2e3]:
+    - generic [ref=f2e4]:
+      - img "MJ India Ltd logo" [ref=f2e6]
+      - generic [ref=f2e7]: MJ India Ltd.
+    - generic [ref=f2e8]:
+      - heading "INVOICE" [level=1] [ref=f2e9]
+      - generic [ref=f2e10]:
+        - generic [ref=f2e11]:
+          - generic [ref=f2e12]: Invoice No.
+          - textbox "Invoice No." [ref=f2e13]:
+            - /placeholder: INV-2025-26-001
+            - text: INV-2026-27-008
+        - generic [ref=f2e14]:
+          - generic [ref=f2e15]: Date
+          - textbox "Date" [ref=f2e16]: 2026-08-06
+  - generic [ref=f2e17]:
+    - generic [ref=f2e18]:
+      - generic [ref=f2e19]:
+        - generic [ref=f2e20]:
+          - heading "From (Seller)" [level=2] [ref=f2e21]
+          - textbox [ref=f2e22]: MJ India Ltd
+          - textbox [ref=f2e23]: Maregav, Gharkul Colony, 445303
+          - textbox [ref=f2e24]: GSTJASHGDADG56778
+        - generic [ref=f2e25]:
+          - heading "Bill To (Client)" [level=2] [ref=f2e26]
+          - textbox "Client Name" [ref=f2e27]
+          - textbox "Client Address" [ref=f2e28]
+          - textbox "Enter a valid 15-character GSTIN, e.g. 22AAAAA0000A1Z5" [ref=f2e29]:
+            - /placeholder: GSTIN e.g. 22AAAAA0000A1Z5
+      - generic [ref=f2e31]:
+        - heading "Line Items" [level=2] [ref=f2e32]
+        - table [ref=f2e33]:
+          - rowgroup [ref=f2e34]:
+            - row [ref=f2e35]:
+              - columnheader "#" [ref=f2e36]
+              - columnheader "Service / Description" [ref=f2e37]
+              - columnheader "HSN/SAC" [ref=f2e38]
+              - columnheader "Qty" [ref=f2e39]
+              - columnheader "Rate (₹)" [ref=f2e40]
+              - columnheader "Amount (₹)" [ref=f2e41]
+              - columnheader "Action" [ref=f2e42]
+          - rowgroup [ref=f2e43]:
+            - row [ref=f2e44]:
+              - cell "1" [ref=f2e45]
+              - cell [ref=f2e46]:
+                - textbox "Service description" [ref=f2e47]
+              - cell [ref=f2e48]:
+                - textbox "e.g. 998" [ref=f2e49]
+              - cell [ref=f2e50]:
+                - spinbutton [ref=f2e51]: "1"
+              - cell [ref=f2e52]:
+                - spinbutton [ref=f2e53]: "0.00"
+              - cell "₹ 0.00" [ref=f2e54]:
+                - generic [ref=f2e55]:
+                  - text: ₹
+                  - generic [ref=f2e56]: "0.00"
+              - cell [ref=f2e57]:
+                - button "Remove row" [ref=f2e58] [cursor=pointer]
+        - button "+ Add Row" [ref=f2e59] [cursor=pointer]
+      - generic [ref=f2e60]:
+        - generic [ref=f2e61]:
+          - heading "GST Settings" [level=2] [ref=f2e62]
+          - generic [ref=f2e63]:
+            - generic [ref=f2e64] [cursor=pointer]:
+              - radio "Intra-State (CGST+SGST)" [checked] [ref=f2e65]
+              - text: Intra-State (CGST+SGST)
+            - generic [ref=f2e66] [cursor=pointer]:
+              - radio "Inter-State (IGST)" [ref=f2e67]
+              - text: Inter-State (IGST)
+          - generic [ref=f2e68]: GST Rate
+          - combobox "GST Rate" [ref=f2e69]:
+            - option "0%"
+            - option "5%"
+            - option "12%"
+            - option "18% (default)" [selected]
+            - option "28%"
+        - generic [ref=f2e71]:
+          - generic [ref=f2e72]:
+            - generic [ref=f2e73]: Subtotal
+            - generic [ref=f2e74]: ₹0.00
+          - generic [ref=f2e75]:
+            - generic [ref=f2e76]: CGST (9%)
+            - generic [ref=f2e77]: ₹0.00
+          - generic [ref=f2e78]:
+            - generic [ref=f2e79]: SGST (9%)
+            - generic [ref=f2e80]: ₹0.00
+          - generic [ref=f2e81]:
+            - generic [ref=f2e82]: Grand Total
+            - generic [ref=f2e83]: ₹0.00
+      - generic [ref=f2e84]:
+        - generic [ref=f2e85]:
+          - heading "Bank & Payment Details" [level=2] [ref=f2e86]
+          - textbox "Bank Name" [ref=f2e87]: HDFC Bank
+          - textbox "Account Number" [ref=f2e88]: "1234567890"
+          - textbox "IFSC Code" [ref=f2e89]: HDFC0001234
+          - textbox "e.g. name@upi" [ref=f2e90]: mjindia@upi
+        - generic [ref=f2e91]:
+          - heading "Notes / Terms & Conditions" [level=2] [ref=f2e92]
+          - textbox "e.g. Payment due within 30 days. Thank you for your business." [ref=f2e93]
+    - generic [ref=f2e95]:
+      - button "New Invoice" [ref=f2e96] [cursor=pointer]
+      - button "Download PDF" [ref=f2e97] [cursor=pointer]

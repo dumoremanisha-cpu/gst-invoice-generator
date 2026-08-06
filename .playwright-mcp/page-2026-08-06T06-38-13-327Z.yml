@@ -1,0 +1,106 @@
+- generic [ref=e2]:
+  - banner [ref=e3]:
+    - generic [ref=e4]:
+      - img "MJ India Ltd logo" [ref=e6]
+      - generic [ref=e7]: MJ India Ltd.
+    - generic [ref=e8]:
+      - heading "INVOICE" [level=1] [ref=e9]
+      - generic [ref=e10]:
+        - generic [ref=e11]:
+          - generic [ref=e12]: Invoice No.
+          - textbox "Invoice No." [ref=e13]:
+            - /placeholder: INV-2025-26-001
+            - text: INV-2026-27-001
+        - generic [ref=e14]:
+          - generic [ref=e15]: Date
+          - textbox "Date" [ref=e16]: 2026-08-06
+  - generic [ref=e17]:
+    - generic [ref=e18]:
+      - generic [ref=e19]:
+        - generic [ref=e20]:
+          - heading "From (Seller)" [level=2] [ref=e21]
+          - textbox [ref=e22]: MJ India Ltd
+          - textbox [ref=e23]: Maregav, Gharkul Colony, 445303
+          - textbox [ref=e24]: GSTJASHGDADG56778
+        - generic [ref=e25]:
+          - heading "Bill To (Client)" [level=2] [ref=e26]
+          - textbox "Client Name" [ref=e27]
+          - textbox "Client Address" [ref=e28]
+          - textbox "Enter a valid 15-character GSTIN, e.g. 22AAAAA0000A1Z5" [ref=e29]:
+            - /placeholder: GSTIN e.g. 22AAAAA0000A1Z5
+      - generic [ref=e31]:
+        - heading "Line Items" [level=2] [ref=e32]
+        - table [ref=e33]:
+          - rowgroup [ref=e34]:
+            - row [ref=e35]:
+              - columnheader "#" [ref=e36]
+              - columnheader "Service / Description" [ref=e37]
+              - columnheader "HSN/SAC" [ref=e38]
+              - columnheader "Qty" [ref=e39]
+              - columnheader "Rate (₹)" [ref=e40]
+              - columnheader "Amount (₹)" [ref=e41]
+              - columnheader "Action" [ref=e42]
+          - rowgroup [ref=e43]:
+            - row [ref=e44]:
+              - cell "1" [ref=e45]
+              - cell [ref=e46]:
+                - textbox "Service description" [ref=e47]
+              - cell [ref=e48]:
+                - textbox "e.g. 998" [ref=e49]
+              - cell [ref=e50]:
+                - spinbutton [ref=e51]: "1"
+              - cell [ref=e52]:
+                - spinbutton [ref=e53]: "0.00"
+              - cell "₹ 0.00" [ref=e54]:
+                - generic [ref=e55]:
+                  - text: ₹
+                  - generic [ref=e56]: "0.00"
+              - cell [ref=e57]:
+                - button "Remove row" [ref=e58] [cursor=pointer]
+        - button "+ Add Row" [ref=e59] [cursor=pointer]
+      - generic [ref=e60]:
+        - generic [ref=e61]:
+          - heading "GST Settings" [level=2] [ref=e62]
+          - generic [ref=e63]:
+            - generic [ref=e64] [cursor=pointer]:
+              - radio "Intra-State (CGST+SGST)" [checked] [ref=e65]
+              - text: Intra-State (CGST+SGST)
+            - generic [ref=e66] [cursor=pointer]:
+              - radio "Inter-State (IGST)" [ref=e67]
+              - text: Inter-State (IGST)
+          - generic [ref=e68]: GST Rate
+          - combobox "GST Rate" [ref=e69]:
+            - option "0%"
+            - option "5%"
+            - option "12%"
+            - option "18% (default)" [selected]
+            - option "28%"
+        - generic [ref=e71]:
+          - generic [ref=e72]:
+            - generic [ref=e73]: Subtotal
+            - generic [ref=e74]: ₹0.00
+          - generic [ref=e75]:
+            - generic [ref=e76]: CGST (9%)
+            - generic [ref=e77]: ₹0.00
+          - generic [ref=e78]:
+            - generic [ref=e79]: SGST (9%)
+            - generic [ref=e80]: ₹0.00
+          - generic [ref=e81]:
+            - generic [ref=e82]: IGST (18%)
+            - generic [ref=e83]: ₹0.00
+          - generic [ref=e84]:
+            - generic [ref=e85]: Grand Total
+            - generic [ref=e86]: ₹0.00
+      - generic [ref=e87]:
+        - generic [ref=e88]:
+          - heading "Bank & Payment Details" [level=2] [ref=e89]
+          - textbox "Bank Name" [ref=e90]
+          - textbox "Account Number" [ref=e91]
+          - textbox "IFSC Code" [ref=e92]
+          - textbox "e.g. name@upi" [ref=e93]
+        - generic [ref=e94]:
+          - heading "Notes / Terms & Conditions" [level=2] [ref=e95]
+          - textbox "e.g. Payment due within 30 days. Thank you for your business." [ref=e96]
+    - generic [ref=e98]:
+      - button "New Invoice" [ref=e99] [cursor=pointer]
+      - button "Download PDF" [ref=e100] [cursor=pointer]

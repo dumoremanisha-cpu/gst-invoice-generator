@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>GST Invoice Generator</title>
+  <style>
+    :root {
+      --blue: #2f5be0;
+      --blue-dark: #1f3fa8;
+      --blue-light: #eef2fd;
+      --border: #e2e6ee;
+      --text: #1f2933;
+      --muted: #6b7280;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #eef1f7;
+      color: var(--text);
+      margin: 0;
+      padding: 30px;
+    }
+
+    .invoice-container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(31, 63, 168, 0.08);
+    }
+
+    /* Full-width blue header banner */
+    .invoice-header {
+      background: var(--blue);
+      color: #ffffff;
+      padding: 30px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo-block {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .logo-box {
+      width: 70px;
+      height: 70px;
+      background: #ffffff;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 6px;
+    }
+
+    .logo-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .logo-company-name {
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .invoice-title {
+      text-align: right;
+    }
+
+    .invoice-title h1 {
+      margin: 0 0 12px;
+      font-size: 28px;
+      letter-spacing: 1px;
+    }
+
+    .invoice-meta .field-row {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .invoice-meta label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: rgba(255, 255, 255, 0.85);
+      margin: 0;
+    }
+
+    .invoice-meta input {
+      width: 150px;
+      background: #ffffff;
+      color: var(--text);
+      border: none;
+      border-radius: 4px;
+      padding: 6px 10px;
+      text-align: right;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Content area */
+    .invoice-body {
+      padding: 30px 40px 40px;
+    }
+
+    section {
+      margin-bottom: 30px;
+    }
+
+    h2 {
+      color: var(--blue);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin: 0 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+      margin-top: 10px;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--blue-light);
+    }
+
+    /* Custom dropdown arrow - the native one renders doubled/glitchy on some
+       Windows/Chromium builds once a select has custom borders/background */
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      padding-right: 36px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 14px;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--blue);
+      background: #ffffff;
+    }
+
+    /* Flag an incomplete/incorrect GSTIN once the user has typed something */
+    input:invalid:not(:placeholder-shown) {
+      border-color: #d33;
+    }
+
+    /* Fixed/locked fields (seller identity) - not editable */
+    .fixedField {
+      background: #e6eaf3;
+      color: var(--text);
+      cursor: not-allowed;
+    }
+
+    /* Radio/checkbox inputs shouldn't inherit the text-field box styling */
+    input[type="radio"],
+    input[type="checkbox"] {
+      width: auto;
+      padding: 0;
+      border: none;
+      background: none;
+      border-radius: 0;
+    }
+
+    .gst-type-toggle {
+      display: flex;
+      gap: 24px;
+      margin-bottom: 14px;
+    }
+
+    .radio-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .radio-label input[type="radio"] {
+      cursor: pointer;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 45px;
+    }
+
+    /* Two-column layout for seller / client details */
+    .details-row {
+      display: flex;
+      gap: 30px;
+      margin-bottom: 30px;
+    }
+
+    .details-row section {
+      flex: 1;
+      margin-bottom: 0;
+    }
+
+    /* Line items table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 15px;
+    }
+
+    thead th {
+      background: var(--blue);
+      color: #ffffff;
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+
+    thead th.num-col,
+    tbody td.num-col {
+      width: 36px;
+      text-align: center;
+    }
+
+    thead th.action-col,
+    tbody td.action-col {
+      width: 90px;
+      text-align: center;
+    }
+
+    thead th.service-col,
+    tbody td.service-col {
+      width: 35%;
+    }
+
+    thead th.qty-col,
+    tbody td.qty-col {
+      width: 100px;
+    }
+
+    thead th.hsn-col,
+    tbody td.hsn-col {
+      width: 100px;
+    }
+
+    /* Highlight the row currently being edited */
+    tbody tr.row-active {
+      background: var(--blue-light);
+    }
+
+    tbody td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    tbody input {
+      border: 1px solid var(--border);
+      background: #fafbfe;
+      padding: 7px 9px;
+    }
+
+    tbody input:focus {
+      border-color: var(--blue);
+      background: #ffffff;
+    }
+
+    /* Amount column: plain bold text, not boxed */
+    .amount-cell {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 2px;
+      font-weight: 700;
+      color: var(--blue-dark);
+      font-size: 14px;
+    }
+
+    .amount-cell .itemAmount {
+      font-weight: 700;
+      color: var(--blue-dark);
+    }
+
+    button {
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 14px;
+      border-radius: 6px;
+      border: none;
+    }
+
+    #addRowBtn {
+      background: var(--blue-light);
+      color: var(--blue-dark);
+      border: 1px solid var(--blue);
+      padding: 8px 16px;
+      font-weight: 600;
+    }
+
+    #addRowBtn:hover {
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    .removeRowBtn {
+      background: transparent;
+      color: #d33;
+      border: none;
+      padding: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+    }
+
+    .removeRowBtn:hover {
+      background: #fdecea;
+    }
+
+    .removeRowBtn svg {
+      width: 16px;
+      height: 16px;
+      pointer-events: none;
+    }
+
+    /* GST rate + totals row */
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 30px;
+      margin-bottom: 30px;
+    }
+
+    #gstSection {
+      margin-bottom: 0;
+      flex: 1;
+    }
+
+    #totalsSection {
+      margin-bottom: 0;
+      flex: 1;
+    }
+
+    #gstSection select {
+      max-width: 200px;
+    }
+
+    /* Totals: right-aligned summary block */
+    .totals-box {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      background: #fafbfe;
+    }
+
+    .totals-box .field-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 4px;
+      font-size: 14px;
+    }
+
+    .totals-box .field-row span.label {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .totals-box .field-row .value {
+      font-weight: 600;
+    }
+
+    .totals-box .grand-total {
+      background: var(--blue);
+      color: #ffffff;
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin-top: 8px;
+      font-size: 15px;
+    }
+
+    .totals-box .grand-total span.label {
+      color: #ffffff;
+    }
+
+    .totals-box .grand-total .value {
+      font-weight: 700;
+    }
+
+    /* CGST/SGST rows hidden when Inter-State (IGST) is selected, and vice versa */
+    .totals-box .gst-row-hidden {
+      display: none;
+    }
+
+    .footer-divider {
+      border-top: 1px solid var(--border);
+      margin-top: 20px;
+    }
+
+    .section-divider {
+      border-top: 1px solid var(--border);
+      margin-bottom: 30px;
+    }
+
+    /* Hide interactive-only controls while capturing the PDF */
+    .pdf-hide {
+      display: none !important;
+    }
+
+    .action-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+    }
+
+    #newInvoiceBtn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      color: var(--blue-dark);
+      border: 1px solid var(--blue);
+      padding: 12px 24px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    #newInvoiceBtn svg {
+      width: 18px;
+      height: 18px;
+      pointer-events: none;
+    }
+
+    #newInvoiceBtn:hover {
+      background: var(--blue-light);
+    }
+
+    #downloadPdfBtn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      background: var(--blue);
+      color: #ffffff;
+      padding: 12px 30px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    #downloadPdfBtn svg {
+      width: 18px;
+      height: 18px;
+      pointer-events: none;
+    }
+
+    #downloadPdfBtn:hover {
+      background: var(--blue-dark);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="invoice-container">
+
+    <!-- Header: logo placeholder + invoice number/date -->
+    <header class="invoice-header">
+      <div class="logo-block">
+        <div class="logo-box"><img src="https://i.ibb.co/QvDKdHyc/images.png" alt="MJ India Ltd logo" crossorigin="anonymous"></div>
+        <div class="logo-company-name">MJ India Ltd.</div>
+      </div>
+
+      <div class="invoice-title">
+        <h1>INVOICE</h1>
+        <div class="invoice-meta">
+          <div class="field-row">
+            <label for="invoiceNumber">Invoice No.</label>
+            <input type="text" id="invoiceNumber" name="invoiceNumber" placeholder="INV-2025-26-001" form="invoiceForm" required>
+          </div>
+          <div class="field-row">
+            <label for="invoiceDate">Date</label>
+            <input type="date" id="invoiceDate" name="invoiceDate" form="invoiceForm" required>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="invoice-body">
+
+      <form id="invoiceForm">
+
+        <!-- Seller / Client Details -->
+        <div class="details-row">
+          <section id="sellerDetails">
+            <h2>From (Seller)</h2>
+
+            <input type="text" id="sellerName" name="sellerName" class="fixedField" value="MJ India Ltd" readonly>
+            <input type="text" id="sellerAddress" name="sellerAddress" class="fixedField" value="Maregav, Gharkul Colony, 445303" readonly style="margin-top: 10px;">
+            <input type="text" id="sellerGSTIN" name="sellerGSTIN" class="fixedField" value="GSTJASHGDADG56778" readonly style="margin-top: 10px;">
+          </section>
+
+          <section id="clientDetails">
+            <h2>Bill To (Client)</h2>
+
+            <input type="text" id="clientName" name="clientName" placeholder="Client Name" required>
+            <input type="text" id="clientAddress" name="clientAddress" placeholder="Client Address" required style="margin-top: 10px;">
+            <input type="text" id="clientGSTIN" name="clientGSTIN" placeholder="GSTIN e.g. 22AAAAA0000A1Z5" maxlength="15" pattern="[0-9]{2}[A-Za-z]{5}[0-9]{4}[A-Za-z]{1}[1-9A-Za-z]{1}Z[0-9A-Za-z]{1}" title="Enter a valid 15-character GSTIN, e.g. 22AAAAA0000A1Z5" required style="margin-top: 10px;">
+          </section>
+        </div>
+
+        <div class="section-divider"></div>
+
+        <!-- Line Items -->
+        <section id="lineItems">
+          <h2>Line Items</h2>
+
+          <table id="lineItemsTable">
+            <thead>
+              <tr>
+                <th class="num-col">#</th>
+                <th class="service-col">Service / Description</th>
+                <th class="hsn-col">HSN/SAC</th>
+                <th class="qty-col">Qty</th>
+                <th>Rate (₹)</th>
+                <th>Amount (₹)</th>
+                <th class="action-col">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="num-col rowNum">1</td>
+                <td class="service-col"><input type="text" name="itemService" class="itemService" placeholder="Service description" required></td>
+                <td class="hsn-col"><input type="text" name="itemHSN" class="itemHSN" placeholder="e.g. 998"></td>
+                <td class="qty-col"><input type="number" name="itemQty" class="itemQty" value="1" min="1" required></td>
+                <td><input type="number" name="itemRate" class="itemRate" value="0.00" min="0.01" step="0.01" required></td>
+                <td>
+                  <div class="amount-cell">
+                    ₹<span class="itemAmount">0.00</span>
+                  </div>
+                </td>
+                <td class="action-col">
+                  <button type="button" class="removeRowBtn" title="Remove row" aria-label="Remove row">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="3 6 5 6 21 6"></polyline>
+                      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                      <path d="M10 11v6"></path>
+                      <path d="M14 11v6"></path>
+                      <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+                    </svg>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <button type="button" id="addRowBtn">+ Add Row</button>
+        </section>
+
+        <!-- GST Rate + Totals -->
+        <div class="summary-row">
+          <section id="gstSection">
+            <h2>GST Settings</h2>
+
+            <div class="gst-type-toggle" id="gstTypeToggle">
+              <label class="radio-label"><input type="radio" name="gstType" id="gstTypeIntra" value="intra" checked> Intra-State (CGST+SGST)</label>
+              <label class="radio-label"><input type="radio" name="gstType" id="gstTypeInter" value="inter"> Inter-State (IGST)</label>
+            </div>
+
+            <label for="gstRate">GST Rate</label>
+            <select id="gstRate" name="gstRate">
+              <option value="0">0%</option>
+              <option value="5">5%</option>
+              <option value="12">12%</option>
+              <option value="18" selected>18% (default)</option>
+              <option value="28">28%</option>
+            </select>
+          </section>
+
+          <section id="totalsSection">
+            <div class="totals-box">
+              <div class="field-row">
+                <span class="label">Subtotal</span>
+                <span class="value">₹<span id="subtotal">0.00</span></span>
+              </div>
+              <div class="field-row" id="cgstRow">
+                <span class="label" id="cgstLabel">CGST (9%)</span>
+                <span class="value">₹<span id="cgstAmount">0.00</span></span>
+              </div>
+              <div class="field-row" id="sgstRow">
+                <span class="label" id="sgstLabel">SGST (9%)</span>
+                <span class="value">₹<span id="sgstAmount">0.00</span></span>
+              </div>
+              <div class="field-row gst-row-hidden" id="igstRow">
+                <span class="label" id="igstLabel">IGST (18%)</span>
+                <span class="value">₹<span id="igstAmount">0.00</span></span>
+              </div>
+              <div class="field-row grand-total">
+                <span class="label">Grand Total</span>
+                <span class="value">₹<span id="grandTotal">0.00</span></span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Bank & Payment Details + Notes -->
+        <div class="details-row">
+          <section id="bankDetails">
+            <h2>Bank &amp; Payment Details</h2>
+
+            <input type="text" id="bankName" name="bankName" placeholder="Bank Name">
+            <input type="text" id="bankAccountNumber" name="bankAccountNumber" placeholder="Account Number" style="margin-top: 10px;">
+            <input type="text" id="bankIFSC" name="bankIFSC" placeholder="IFSC Code" style="margin-top: 10px;">
+            <input type="text" id="bankUPI" name="bankUPI" placeholder="e.g. name@upi" style="margin-top: 10px;">
+          </section>
+
+          <section id="notesSection">
+            <h2>Notes / Terms &amp; Conditions</h2>
+
+            <textarea id="invoiceNotes" name="invoiceNotes" placeholder="e.g. Payment due within 30 days. Thank you for your business." style="min-height: 170px;"></textarea>
+          </section>
+        </div>
+
+      </form>
+
+      <div class="footer-divider"></div>
+
+      <!-- Action Buttons -->
+      <div class="action-row">
+        <button type="button" id="newInvoiceBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          New Invoice
+        </button>
+
+        <button type="button" id="downloadPdfBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <path d="M12 15V3"></path>
+          </svg>
+          Download PDF
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- jsPDF + html2canvas (CDN) - used to render the invoice into a PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <script>
+    // Line items: Add Row / Remove Row + auto Amount = Qty x Rate
+    const lineItemsBody = document.querySelector('#lineItemsTable tbody');
+    const addRowBtn = document.getElementById('addRowBtn');
+    const gstRateSelect = document.getElementById('gstRate');
+    const subtotalField = document.getElementById('subtotal');
+    const grandTotalField = document.getElementById('grandTotal');
+    const gstTypeToggle = document.getElementById('gstTypeToggle');
+    const gstTypeIntraRadio = document.getElementById('gstTypeIntra');
+    const cgstRow = document.getElementById('cgstRow');
+    const sgstRow = document.getElementById('sgstRow');
+    const igstRow = document.getElementById('igstRow');
+    const cgstLabel = document.getElementById('cgstLabel');
+    const sgstLabel = document.getElementById('sgstLabel');
+    const igstLabel = document.getElementById('igstLabel');
+    const cgstAmountField = document.getElementById('cgstAmount');
+    const sgstAmountField = document.getElementById('sgstAmount');
+    const igstAmountField = document.getElementById('igstAmount');
+
+    // Recalculate Amount for one row from its Qty and Rate
+    function calculateAmount(row) {
+      const qty = parseFloat(row.querySelector('.itemQty').value) || 0;
+      const rate = parseFloat(row.querySelector('.itemRate').value) || 0;
+      row.querySelector('.itemAmount').textContent = (qty * rate).toFixed(2);
+      calculateTotals();
+    }
+
+    // Recalculate Subtotal, CGST+SGST (intra-state) or IGST (inter-state), and Grand Total
+    function calculateTotals() {
+      let subtotal = 0;
+      lineItemsBody.querySelectorAll('.itemAmount').forEach(field => {
+        subtotal += parseFloat(field.textContent) || 0;
+      });
+
+      const gstRate = parseFloat(gstRateSelect.value) || 0;
+      const totalGST = subtotal * (gstRate / 100);
+      const grandTotal = subtotal + totalGST;
+
+      subtotalField.textContent = subtotal.toFixed(2);
+      grandTotalField.textContent = grandTotal.toFixed(2);
+
+      if (gstTypeIntraRadio.checked) {
+        const halfRate = gstRate / 2;
+        const halfGST = totalGST / 2;
+        cgstLabel.textContent = `CGST (${halfRate}%)`;
+        sgstLabel.textContent = `SGST (${halfRate}%)`;
+        cgstAmountField.textContent = halfGST.toFixed(2);
+        sgstAmountField.textContent = halfGST.toFixed(2);
+        cgstRow.classList.remove('gst-row-hidden');
+        sgstRow.classList.remove('gst-row-hidden');
+        igstRow.classList.add('gst-row-hidden');
+      } else {
+        igstLabel.textContent = `IGST (${gstRate}%)`;
+        igstAmountField.textContent = totalGST.toFixed(2);
+        igstRow.classList.remove('gst-row-hidden');
+        cgstRow.classList.add('gst-row-hidden');
+        sgstRow.classList.add('gst-row-hidden');
+      }
+    }
+
+    // Update the # column to match each row's position
+    function renumberRows() {
+      lineItemsBody.querySelectorAll('.rowNum').forEach((cell, index) => {
+        cell.textContent = index + 1;
+      });
+    }
+
+    // Wire up Qty/Rate auto-calc and Remove button for one row
+    function attachRowEvents(row) {
+      row.querySelector('.itemQty').addEventListener('input', () => calculateAmount(row));
+      row.querySelector('.itemRate').addEventListener('input', () => calculateAmount(row));
+      row.querySelector('.removeRowBtn').addEventListener('click', () => {
+        // Keep at least one row in the table
+        if (lineItemsBody.rows.length > 1) {
+          row.remove();
+          renumberRows();
+          calculateTotals();
+        }
+      });
+    }
+
+    // Blank every input in a row and reset its Amount - reused by Add Row and New Invoice
+    function clearRowInputs(row) {
+      row.querySelectorAll('input').forEach(input => { input.value = ''; });
+      row.querySelector('.itemAmount').textContent = '0.00';
+    }
+
+    // Add Row: clone the first row, clear its values, attach events
+    addRowBtn.addEventListener('click', () => {
+      const newRow = lineItemsBody.rows[0].cloneNode(true);
+      clearRowInputs(newRow);
+      lineItemsBody.appendChild(newRow);
+      attachRowEvents(newRow);
+      renumberRows();
+      calculateTotals();
+    });
+
+    // Recalculate totals when GST rate changes
+    gstRateSelect.addEventListener('change', calculateTotals);
+    gstTypeToggle.addEventListener('change', calculateTotals);
+
+    // Wire up the initial row that ships in the page
+    attachRowEvents(lineItemsBody.rows[0]);
+    calculateTotals();
+
+    // Auto-generate the invoice number as INV-<financial year>-<sequence>,
+    // e.g. INV-2026-27-001. Indian FY runs April to March.
+    function generateInvoiceNumber() {
+      const today = new Date();
+      const fyStartYear = today.getMonth() >= 3 ? today.getFullYear() : today.getFullYear() - 1;
+      const fyLabel = fyStartYear + '-' + String((fyStartYear + 1) % 100).padStart(2, '0');
+
+      const storageKey = 'gstInvoiceCounter-' + fyLabel;
+      const nextCount = (parseInt(localStorage.getItem(storageKey), 10) || 0) + 1;
+      localStorage.setItem(storageKey, nextCount);
+
+      return 'INV-' + fyLabel + '-' + String(nextCount).padStart(3, '0');
+    }
+
+    document.getElementById('invoiceNumber').value = generateInvoiceNumber();
+
+    // Auto-fill today's date; user can still change it
+    const invoiceDateField = document.getElementById('invoiceDate');
+    invoiceDateField.value = new Date().toISOString().split('T')[0];
+
+    // Client GSTIN: force uppercase and cap at 15 characters (real GSTIN length)
+    const clientGSTINField = document.getElementById('clientGSTIN');
+    clientGSTINField.addEventListener('input', () => {
+      clientGSTINField.value = clientGSTINField.value.toUpperCase().slice(0, 15);
+    });
+
+    // Bank & Payment Details: persist to localStorage so they don't need to be
+    // retyped every visit (this is the business's own recurring info, like the
+    // fixed seller identity fields, but editable since it's not hardcoded).
+    const BANK_DETAILS_KEY = 'gstInvoiceBankDetails';
+    const bankFieldIds = ['bankName', 'bankAccountNumber', 'bankIFSC', 'bankUPI'];
+
+    function saveBankDetails() {
+      const details = {};
+      bankFieldIds.forEach(id => { details[id] = document.getElementById(id).value; });
+      localStorage.setItem(BANK_DETAILS_KEY, JSON.stringify(details));
+    }
+
+    function loadBankDetails() {
+      const stored = localStorage.getItem(BANK_DETAILS_KEY);
+      if (!stored) return;
+      try {
+        const details = JSON.parse(stored);
+        bankFieldIds.forEach(id => {
+          if (details[id] !== undefined) document.getElementById(id).value = details[id];
+        });
+      } catch (e) {
+        console.error('Failed to load saved bank details:', e);
+      }
+    }
+
+    loadBankDetails();
+    bankFieldIds.forEach(id => {
+      document.getElementById(id).addEventListener('input', saveBankDetails);
+    });
+
+    // Highlight whichever row is currently being edited (works for rows added later too)
+    lineItemsBody.addEventListener('focusin', (e) => {
+      const row = e.target.closest('tr');
+      if (row) row.classList.add('row-active');
+    });
+    lineItemsBody.addEventListener('focusout', (e) => {
+      const row = e.target.closest('tr');
+      if (row) row.classList.remove('row-active');
+    });
+
+    // Remove every line item row except the first, then blank that one
+    function resetLineItemsToOneRow() {
+      while (lineItemsBody.rows.length > 1) {
+        lineItemsBody.lastElementChild.remove();
+      }
+      clearRowInputs(lineItemsBody.rows[0]);
+      renumberRows();
+    }
+
+    // New Invoice: reset everything for the next invoice, except Bank & Payment
+    // Details (that's the business's own recurring info, persisted separately)
+    const newInvoiceBtn = document.getElementById('newInvoiceBtn');
+
+    newInvoiceBtn.addEventListener('click', () => {
+      document.getElementById('clientName').value = '';
+      document.getElementById('clientAddress').value = '';
+      clientGSTINField.value = '';
+
+      resetLineItemsToOneRow();
+
+      gstTypeIntraRadio.checked = true;
+      gstRateSelect.value = '18';
+
+      document.getElementById('invoiceNotes').value = '';
+
+      document.getElementById('invoiceNumber').value = generateInvoiceNumber();
+      invoiceDateField.value = new Date().toISOString().split('T')[0];
+
+      calculateTotals();
+    });
+
+    // Download Invoice as PDF: render the invoice card via html2canvas so
+    // styling, colors and the ₹ symbol come through exactly as shown on screen.
+    const downloadPdfBtn = document.getElementById('downloadPdfBtn');
+    const invoiceContainer = document.querySelector('.invoice-container');
+
+    // html2canvas renders <input>/<select> text unreliably (ghosting, misaligned
+    // baselines, especially at higher capture scale) - swap each one for a plain,
+    // identically-styled text element right before capture so text always comes
+    // out crisp and correctly positioned, at any length.
+    function swapFieldsForText(container) {
+      const swapped = [];
+      container.querySelectorAll('input:not([type=radio]):not([type=checkbox]), select').forEach((field) => {
+        let text = field.value || '';
+        if (field.type === 'date' && text) {
+          const [y, m, d] = text.split('-');
+          text = `${d}/${m}/${y}`;
+        }
+        if (field.tagName === 'SELECT') {
+          text = field.options[field.selectedIndex] ? field.options[field.selectedIndex].text : text;
+        }
+
+        const cs = window.getComputedStyle(field);
+        const replacement = document.createElement('div');
+        replacement.textContent = text;
+        replacement.style.font = cs.font;
+        replacement.style.color = cs.color;
+        replacement.style.textAlign = cs.textAlign;
+        replacement.style.padding = cs.padding;
+        replacement.style.background = cs.backgroundColor;
+        replacement.style.borderWidth = cs.borderWidth;
+        replacement.style.borderStyle = cs.borderStyle;
+        replacement.style.borderColor = cs.borderColor;
+        replacement.style.borderRadius = cs.borderRadius;
+        replacement.style.boxSizing = cs.boxSizing;
+        replacement.style.margin = cs.margin;
+        replacement.style.display = 'block';
+        replacement.style.width = cs.width;
+        replacement.style.minHeight = cs.height;
+        replacement.style.height = 'auto';
+        // Wrap long content instead of clipping it - a fixed single-line height
+        // would cut off anything wider than the original box (long names, addresses,
+        // service descriptions). Short values still render as one line as before.
+        replacement.style.whiteSpace = 'pre-wrap';
+        replacement.style.wordBreak = 'break-word';
+        replacement.style.overflow = 'visible';
+
+        field.style.display = 'none';
+        field.insertAdjacentElement('afterend', replacement);
+        swapped.push({ field, replacement });
+      });
+      return swapped;
+    }
+
+    function restoreFields(swapped) {
+      swapped.forEach(({ field, replacement }) => {
+        replacement.remove();
+        field.style.display = '';
+      });
+    }
+
+    // Radios need custom handling: swap the whole toggle for one line of text
+    // showing only the checked option's label (avoids duplicate/confusing output).
+    function swapGstTypeForText(container) {
+      const toggle = container.querySelector('#gstTypeToggle');
+      if (!toggle) return null;
+
+      const checkedRadio = toggle.querySelector('input[type="radio"]:checked');
+      const text = checkedRadio ? checkedRadio.closest('.radio-label').textContent.trim() : '';
+
+      const cs = window.getComputedStyle(toggle);
+      const replacement = document.createElement('div');
+      replacement.textContent = text;
+      replacement.style.font = cs.font;
+      replacement.style.fontWeight = '600';
+      replacement.style.color = cs.color;
+      replacement.style.padding = '9px 0';
+
+      toggle.style.display = 'none';
+      toggle.insertAdjacentElement('afterend', replacement);
+      return { toggle, replacement };
+    }
+
+    function restoreGstTypeToggle(swappedToggle) {
+      if (!swappedToggle) return;
+      swappedToggle.replacement.remove();
+      swappedToggle.toggle.style.display = '';
+    }
+
+    const invoiceForm = document.getElementById('invoiceForm');
+
+    downloadPdfBtn.addEventListener('click', () => {
+      // Block the download until every required field (invoice no./date, client
+      // details, and each line item's service/qty/rate) is properly filled in.
+      // reportValidity() shows the browser's native "please fill this field"
+      // tooltip and focuses the first invalid field.
+      if (!invoiceForm.reportValidity()) {
+        return;
+      }
+
+      // Hide buttons/action column that shouldn't appear in the printed invoice
+      const hideForCapture = document.querySelectorAll('#addRowBtn, .removeRowBtn, .action-col, .action-row, .footer-divider');
+      hideForCapture.forEach(el => el.classList.add('pdf-hide'));
+
+      const swappedFields = swapFieldsForText(invoiceContainer);
+      const swappedGstType = swapGstTypeForText(invoiceContainer);
+
+      // Capture the whole invoice card as one image, then place it on a single
+      // PDF page sized to match - this avoids jsPDF's auto-pagination cutting content off.
+      html2canvas(invoiceContainer, { scale: 2, useCORS: true }).then((canvas) => {
+        hideForCapture.forEach(el => el.classList.remove('pdf-hide'));
+        restoreFields(swappedFields);
+        restoreGstTypeToggle(swappedGstType);
+
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        const pdfWidth = 595.28; // A4 width in pt
+        const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+        // jsPDF silently swaps width/height for a custom page size when the
+        // orientation flag doesn't match which side is longer - pass the
+        // orientation that actually matches our computed size to avoid that.
+        const orientation = pdfWidth > pdfHeight ? 'l' : 'p';
+        const doc = new jsPDF(orientation, 'pt', [pdfWidth, pdfHeight]);
+
+        doc.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+        const invoiceNo = document.getElementById('invoiceNumber').value || 'invoice';
+        doc.save(invoiceNo + '.pdf');
+      }).catch((err) => {
+        hideForCapture.forEach(el => el.classList.remove('pdf-hide'));
+        restoreFields(swappedFields);
+        restoreGstTypeToggle(swappedGstType);
+        console.error('PDF generation failed:', err);
+      });
+    });
+  </script>
+
+</body>
+</html>
